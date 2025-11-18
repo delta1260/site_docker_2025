@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cours Avancé Docker: Conteneurisation pour Développeurs Modernes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Open+Sans:wght=300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0db7ed; /* Bleu Docker */
+            --secondary-color: #364f6b; /* Bleu-gris foncé */
+            --accent-color: #fc5185; /* Rose vif */
+            --text-color: #333;
+            --light-bg: #f5faff; /* Arrière-plan très clair */
+            --dark-bg: #2b2b2b; /* Arrière-plan pour code */
+            --code-color: #a9b7c6; /* Couleur du texte dans le code */
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        header {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 2em 0;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header h1 {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 700;
+            font-size: 3.2em;
+            margin-bottom: 0.2em;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-size: 1.2em;
+            font-weight: 300;
+            margin-top: 0;
+            color: #d1d8e0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        nav {
+            background-color: var(--primary-color);
+            padding: 10px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            text-align: center;
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        nav ul li {
+            margin: 0 15px;
+        }
+
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-family: 'Roboto', sans-serif;
+            font-weight: 400;
+            font-size: 1.1em;
+            padding: 5px 0;
+            transition: color 0.3s ease, border-bottom 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+
+        nav ul li a:hover, nav ul li a.active {
+            color: var(--accent-color);
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        section {
+            background-color: white;
+            margin: 30px 0;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        section:hover {
+            transform: translateY(-5px);
+        }
+
+        section h2 {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 700;
+            font-size: 2.2em;
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--accent-color);
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h3 {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 700;
+            color: var(--secondary-color);
+            font-size: 1.5em;
+            margin-top: 25px;
+        }
+
+        p {
+            margin-bottom: 1em;
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        ul li {
+            margin-bottom: 0.8em;
+            position: relative;
+            padding-left: 25px;
+        }
+
+        ul li::before {
+            content: '👉'; /* Caractère flèche */
+            position: absolute;
+            left: 0;
+            color: var(--accent-color);
+        }
+
+        code, pre {
+            font-family: 'Fira Code', 'Cascadia Code', 'Source Code Pro', monospace;
+            background-color: var(--dark-bg);
+            color: var(--code-color);
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            white-space: pre-wrap; /* Pour enrouler le texte */
+        }
+
+        pre {
+            margin: 20px 0;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .highlight {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .button {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-top: 20px;
+            font-family: 'Roboto', sans-serif;
+            font-weight: 700;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .button:hover {
+            background-color: #d83d6a; /* Teinte plus foncée de rose */
+            transform: translateY(-2px);
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background-color: #fcfcfc;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-top: 5px solid var(--primary-color);
+        }
+
+        .card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .card h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+            font-size: 1.6em;
+            margin-bottom: 15px;
+        }
+
+        .card p {
+            font-size: 0.95em;
+            color: #555;
+        }
+        
+        footer {
+            background-color: var(--secondary-color);
+            color: white;
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 50px;
+            box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.2);
+            font-size: 0.9em;
+        }
+
+        footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        footer a:hover {
+            color: var(--accent-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.5em;
+            }
+            header p {
+                font-size: 1em;
+            }
+            nav ul {
+                flex-direction: column;
+            }
+            nav ul li {
+                margin: 5px 0;
+            }
+            section {
+                padding: 25px;
+            }
+            section h2 {
+                font-size: 1.8em;
+            }
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <h1>Bienvenue au Cours Avancé Docker</h1>
+            <p>Maîtrisez la conteneurisation pour des applications plus portables, scalables et robustes.</p>
+        </div>
+    </header>
+
+    <nav>
+        <div class="container">
+            <ul>
+                <li><a href="#introduction">Introduction</a></li>
+                <li><a href="#concepts-cles">Concepts Clés</a></li>
+                <li><a href="#avantages">Avantages</a></li>
+                <li><a href="#demonstration">Démonstration</a></li>
+                <li><a href="#ressources">Ressources</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <section id="introduction">
+            <h2>Introduction à l'Écosystème Docker</h2>
+            <p>
+                Docker a révolutionné la façon dont nous construisons, déployons et exécutons des applications. 
+                Bien plus qu'une simple machine virtuelle légère, Docker propose une plateforme complète de conteneurisation 
+                qui encapsule une application et toutes ses dépendances dans un environnement isolé, cohérent et portable. 
+                Ce cours vise à approfondir votre compréhension des mécanismes internes et des meilleures pratiques pour 
+                exploiter Docker au maximum de son potentiel dans des environnements de développement et de production modernes.
+            </p>
+            <p>
+                De la gestion avancée des volumes aux réseaux complexes, en passant par l'orchestration et la CI/CD, 
+                nous explorerons les facettes qui transforment Docker en un pilier essentiel de l'ingénierie logicielle actuelle.
+            </p>
+            <a href="#concepts-cles" class="button">Commencer l'apprentissage</a>
+        </section>
+        
+        <section id="concepts-cles">
+            <h2>Concepts Clés de Docker</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <h3>Images Docker</h3>
+                    <p>Un modèle léger, autonome et exécutable qui contient tout le nécessaire pour exécuter une application : code, runtime, bibliothèques système, outils système, etc.</p>
+                </div>
+                <div class="card">
+                    <h3>Conteneurs Docker</h3>
+                    <p>Une instance exécutable d'une image. Un conteneur est une unité standardisée de logiciel qui package le code et toutes ses dépendances afin que l'application s'exécute rapidement et de manière fiable d'un environnement informatique à l'autre.</p>
+                </div>
+                <div class="card">
+                    <h3>Dockerfile</h3>
+                    <p>Un fichier texte qui contient toutes les commandes qu'un utilisateur pourrait exécuter sur la ligne de commande pour construire une image. Il automatise le processus de création d'images.</p>
+                </div>
+                <div class="card">
+                    <h3>Volumes Docker</h3>
+                    <p>Le mécanisme préféré pour persister les données générées et utilisées par les conteneurs Docker. Ils dissocient le stockage des conteneurs, permettant la gestion des données sur le cycle de vie du conteneur.</p>
+                </div>
+                <div class="card">
+                    <h3>Réseaux Docker</h3>
+                    <p>Permet aux conteneurs de communiquer entre eux et avec le monde extérieur. Docker offre plusieurs drivers de réseau (bridge, host, overlay) pour différents scénarios d'application.</p>
+                </div>
+                <div class="card">
+                    <h3>Docker Compose</h3>
+                    <p>Un outil pour définir et exécuter des applications Docker multi-conteneurs. Avec un fichier YAML, vous configurez tous les services de votre application, puis les lancez et les gérez avec une seule commande.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="avantages">
+            <h2>Pourquoi Docker ? Les Avantages Incontestables</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <h3>Portabilité</h3>
+                    <p>Un conteneur Docker fonctionne de la même manière sur n'importe quel système supportant Docker (votre machine locale, un serveur cloud, un Raspberry Pi). "Build once, run anywhere."</p>
+                </div>
+                <div class="card">
+                    <h3>Isolation</h3>
+                    <p>Chaque conteneur est isolé des autres et de l'hôte, ce qui évite les conflits de dépendances et assure la stabilité des applications.</p>
+                </div>
+                <div class="card">
+                    <h3>Déploiement Rapide</h3>
+                    <p>Les conteneurs démarrent en quelques secondes, ce qui accélère les cycles de développement, de test et de déploiement en production.</p>
+                </div>
+                <div class="card">
+                    <h3>Scalabilité</h3>
+                    <p>Facilite la réplication des services pour gérer des charges de trafic accrues, souvent en combinaison avec des outils d'orchestration comme Kubernetes.</p>
+                </div>
+                <div class="card">
+                    <h3>Efficacité des Ressources</h3>
+                    <p>Les conteneurs partagent le noyau du système d'exploitation de l'hôte, ce qui les rend beaucoup plus légers et efficaces en termes de ressources que les machines virtuelles traditionnelles.</p>
+                </div>
+                <div class="card">
+                    <h3>CI/CD Simplifiée</h3>
+                    <p>Intégration transparente dans les pipelines d'intégration et de livraison continues, garantissant des environnements de test et de production identiques.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="demonstration">
+            <h2>Démonstration de Commande Essentielle</h2>
+            <p>Voici un exemple de commande pour lancer un conteneur Nginx simple et servir une page HTML de votre machine locale :</p>
+            <pre><code>
+# 1. Créez un fichier index.html sur votre machine locale
+echo '&lt;h1&gt;Bienvenue depuis Docker Nginx!&lt;/h1&gt;&lt;p&gt;Ce site est servi par un conteneur.&lt;/p&gt;' > ~/my-nginx-page/index.html
+
+# 2. Lancez le conteneur, en montant le répertoire local et mappant les ports
+docker run -d \
+  -p 8080:80 \
+  --name mon_nginx_web \
+  -v ~/my-nginx-page:/usr/share/nginx/html:ro \
+  nginx:latest
+
+# 3. Ouvrez votre navigateur et accédez à http://localhost:8080 (ou l'IP de votre machine:8080)
+# Pour arrêter et supprimer le conteneur:
+# docker stop mon_nginx_web
+# docker rm mon_nginx_web
+            </code></pre>
+            <p>Cette commande illustre le montage d'un volume (`-v`), le mappage de port (`-p`) et le lancement en arrière-plan (`-d`) d'un conteneur à partir d'une image (`nginx:latest`).</p>
+        </section>
+
+        <section id="ressources">
+            <h2>Ressources et Prochaines Étapes</h2>
+            <h3>Documentation Officielle</h3>
+            <ul>
+                <li><a href="https://docs.docker.com/" target="_blank">Documentation Docker</a> : La référence incontournable pour toutes les fonctionnalités.</li>
+                <li><a href="https://docs.docker.com/compose/" target="_blank">Documentation Docker Compose</a> : Pour les applications multi-conteneurs.</li>
+            </ul>
+            <h3>Tutoriels et Guides</h3>
+            <ul>
+                <li><a href="https://www.docker.com/get-started/" target="_blank">Docker Get Started</a> : Tutoriels pour débuter.</li>
+                <li><a href="https://katacoda.com/courses/docker" target="_blank">Katacoda Docker Playground</a> : Environnements interactifs pour pratiquer.</li>
+            </ul>
+            <h3>Communauté et Support</h3>
+            <ul>
+                <li><a href="https://stackoverflow.com/questions/tagged/docker" target="_blank">Stack Overflow (Docker)</a> : Pour les questions techniques.</li>
+                <li>Forums Docker : Échanger avec d'autres utilisateurs et experts.</li>
+            </ul>
+            <p>Continuez à explorer, à pratiquer et à expérimenter avec Docker. C'est en forgeant qu'on devient forgeron de conteneurs !</p>
+        </section>
+
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Cours Docker. Propulsé par la communauté Docker. Tous droits réservés.</p>
+            <p>Créé avec passion pour l'apprentissage de la conteneurisation.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('nav a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Add 'active' class to current section in nav (optional, more advanced)
+        const sections = document.querySelectorAll('section');
+        const navLi = document.querySelectorAll('nav ul li a');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= (sectionTop - 70)) { // 70px offset for fixed nav
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLi.forEach(a => {
+                a.classList.remove('active');
+                if (a.getAttribute('href').includes(current)) {
+                    a.classList.add('active');
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
